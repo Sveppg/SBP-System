@@ -37,6 +37,9 @@ impl<'d> UsbPcmLogger<'d> {
         }
     }
 
+
+// 32 bit for logging header
+
     pub fn send_block(&mut self, pcm32_le: &[u8], dma_near_full: bool) {
         assert_eq!(pcm32_le.len(), SAMPLES_PER_BLOCK * 4);
 
@@ -46,7 +49,7 @@ impl<'d> UsbPcmLogger<'d> {
         header[8..12].copy_from_slice(&SAMPLE_RATE.to_le_bytes());
         header[12..14].copy_from_slice(&(SAMPLES_PER_BLOCK as u16).to_le_bytes());
         let flags: u16 = if dma_near_full { 1 } else { 0 };
-        header[14..16].copy_from_slice(&flags.to_le_bytes());
+        header[14..16].copy_from_slice(&flags.to_le_bytes());  //????
         header[16..20].copy_from_slice(&fnv1a32(pcm32_le).to_le_bytes());
 
         // Write without using esp_println on this port. These functions may block

@@ -101,6 +101,7 @@ impl<'d> OledDisplay<'d> {
 
         // I2C-Fehler nicht zur gesamten
         // Firmware-Panic eskalieren lassen.
+        
         if self.inner.flush().is_err() {
             esp_println::println!(
                 "OLED: Update fehlgeschlagen"
