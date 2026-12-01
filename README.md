@@ -1,12 +1,9 @@
 # SBP-System
 **Sound-Based Predictive Maintenance System**
-<img width="1536" height="2040" alt="SBP Prototype" src="https://github.com/user-attachments/assets/25f7ebc0-e127-4393-9678-6e6e78d08c85" />
 
 ### Issues:
-- recording not working for logging rn...
 - logging is only json, will change format asap
 ### ToDos:
-- Logging for sensor data, especially audio data
 - reference data sets
 
 
@@ -21,7 +18,9 @@ The system is developed and evaluated using a Ducati Monster S2R 800, equipped w
 The long-term vision is a portable diagnostic tool that assists mechanics in assessing engine condition and identifying potential maintenance requirements.
 
 ## Hardware
+<img width="773" height="756" alt="image" src="https://github.com/user-attachments/assets/7f5a8c9c-d72a-4f78-acf3-432ffadb845d" />
 
+Be aware to use the UART/COM Port on the ESP32-S3
 ### Sensors and Actuators
 
 - **SEN-VIB01:** Piezoelectric vibration sensor
