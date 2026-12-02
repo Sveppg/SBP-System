@@ -4,6 +4,13 @@
 ### Issues:
 - logging is only json, will change format asap
 ### ToDos:
+- better logging for sensors(especially microphone) -> for FFT
+- logging for adc bursts from vibration sensor
+
+
+(for later)
+- choices of ML sets -> 
+- training data set -> https://www02.smt.ufrj.br/~offshore/mfs/page_01.html?
 - reference data sets
 
 
