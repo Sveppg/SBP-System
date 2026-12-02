@@ -21,6 +21,9 @@ embedded-graphics = "0.8.1"
 ssd1306 = "0.10.0"
 libm = "0.2"
 heapless = "0.8"
+embedded-hal = "1.0"
+embedded-hal-bus = "0.3"
+bme280 = "0.5.1"
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]
