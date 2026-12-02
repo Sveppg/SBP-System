@@ -1,10 +1,7 @@
 
 use core::fmt::Write;
 
-use esp_hal::{
-    i2c::master::I2c,
-    Blocking,
-};
+use embedded_hal::i2c::I2c as I2cBus;
 
 use embedded_graphics::{
     mono_font::{ascii::FONT_6X10, MonoTextStyle},
@@ -22,21 +19,25 @@ use ssd1306::{
     Ssd1306,
 };
 
-type OledDriver<'d> = Ssd1306<
-    I2CInterface<I2c<'d, Blocking>>,
+// generic display driver
+
+type OledDriver<I2C> = Ssd1306<
+    I2CInterface<I2C>,
     DisplaySize128x64,
     BufferedGraphicsMode<DisplaySize128x64>,
 >;
 
-pub struct OledDisplay<'d> {
-    inner: OledDriver<'d>,
+// accept every i2c
+pub struct OledDisplay<I2C: I2cBus> {
+    inner: OledDriver<I2C>,
 }
 
-impl<'d> OledDisplay<'d> {
-    pub fn new(i2c: I2c<'d, Blocking>) -> Self {
+impl<I2C: I2cBus> OledDisplay<I2C> {
+    pub fn new(i2c: I2C) -> Self {
         let interface =
             I2CDisplayInterface::new_custom_address(
-                i2c, 0x3C
+                i2c,
+                0x3C,
             );
 
         let mut inner = Ssd1306::new(
@@ -50,6 +51,7 @@ impl<'d> OledDisplay<'d> {
 
         Self { inner }
     }
+
 
     fn draw_line(&mut self, text: &str, y: i32) {
         let style = MonoTextStyle::new(
@@ -141,12 +143,37 @@ impl<'d> OledDisplay<'d> {
         self.inner.clear_buffer();
 
         self.draw_line("Predictive Maint.", 0);
-        self.draw_line("USB Audio / 32 kHz", 20);
+        self.draw_line("USB Audio / 32 kHz", 16);
         self.draw_line(status, 40);
 
         let _ = self.inner.flush();
     }
 
+    pub fn show_temperature(&mut self, temp: Option<f32>, status: &str) {
+        self.inner.clear_buffer();
+        self.draw_line("SBP MONITOR:", 0);
+        self.draw_line(status, 13);
+        let mut line: String<32> = String::new();
+        match temp {
+            Some(t) if t.is_finite() => {
+                let _ = write!(&mut line, "SENSOR: {:.1} C", t);
+                self.draw_line(line.as_str(), 29);
+                if t > 80.0 {
+                    self.draw_line("WARNUNG: > 80 C", 47);
+                } else if t < -40.0 {
+                    self.draw_line("SENSOR OUT OF RANGE", 47);
+                } else {
+                    self.draw_line("TEMP OK", 47);
+                }
+            }
+            _ => {
+                self.draw_line("SENSOR: --.- C", 29);
+                self.draw_line("TEMP SENSOR ERROR", 47);
+            }
+        }
+        // Never log via the same USB port during binary capture.
+        let _ = self.inner.flush();
+    }
 
 
 }

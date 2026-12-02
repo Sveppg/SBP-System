@@ -37,7 +37,7 @@ fn main() -> ! {
     // USB initialisieren
     let mut usb = UsbSerialJtag::new(
         peripherals.USB_DEVICE
-    );
+    );  
 
     loop {
         match usb.read_byte() {
