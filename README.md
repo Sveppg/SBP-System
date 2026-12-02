@@ -9,7 +9,7 @@
 ### ToDos:
 - better logging for sensors(especially microphone) -> for FFT
 - logging for adc bursts from vibration sensor
-
+- implementation of acceleration sensor and temperature sensor
 
 (for later)
 - choices of ML sets -> 
