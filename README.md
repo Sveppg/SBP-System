@@ -47,6 +47,8 @@ The hardware configuration may change depending on the measurement quality and e
 - `esp-bootloader-esp-idf` 0.6.0
 - `embedded-graphics` 0.8.1
 - `ssd1306` 0.10.0
+- matplotlib
+- pandas
 
 Additional dependencies are used for signal processing, data acquisition and USB communication.
 
