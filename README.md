@@ -2,14 +2,12 @@
 **Sound-Based Predictive Maintenance System**
 
 ### Issues:
-- sound logging only in wav. rn (looking into other format)
 - logging for vibration incomplete
 - syncronization of both sensortypes incomplete 
 
-### ToDos:
-- better logging for sensors(especially microphone) -> for FFT
-- logging for adc bursts from vibration sensor
-- implementation of acceleration sensor and temperature sensor
+
+### ToDosT
+- DMA Driver for continous adc tracking
 
 (for later)
 - choices of ML sets -> 
