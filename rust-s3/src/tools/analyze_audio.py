@@ -32,7 +32,11 @@ print(f"Dauer: {len(x) / fs:.3f} s")
 # 
 # STFT
 # Short time Fourier transformation
-nfft = 2048
+
+#
+#
+
+nfft = 2048 #n for fft
 
 f, t, z = stft(
     x,

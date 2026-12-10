@@ -49,7 +49,7 @@ impl<'d> UsbPcmLogger<'d> {
     pub fn send_block(&mut self, pcm32_le: &[u8], dma_near_full: bool) -> u32 {
         assert_eq!(pcm32_le.len(), SAMPLES_PER_BLOCK * 4);
         let seq = self.sequence;
-
+        
         let mut header = [0u8; 20];
         header[0..4].copy_from_slice(b"SBP1");
         header[4..8].copy_from_slice(&seq.to_le_bytes());
