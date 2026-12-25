@@ -1,0 +1,7 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/.venv/
+/data/
+__pycache__/
+*.pyc
