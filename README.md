@@ -47,7 +47,8 @@ The intended test platform is a **Ducati Monster S2R 800**, using an 803 cc, 90�
 
 The OLED and temperature sensor share the same I²C bus. The temperature sensor is detected at `0x76` or `0x77` according to the connected module.
 
-**Electrical safety:** Do not connect a bare piezo element directly to GPIO4. Negative voltage excursions and transient peaks require a suitable protection, bias, and signal-conditioning circuit. A defined analog anti-aliasing filter is required for interpretable vibration spectra. Power I²C modules at verified compatible voltage levels (initially 3.3 V).
+**Electrical safety:** You usually shouldn't connect a piezo voltage element to a gpio pin on microcontrollers. I used the adafruit reference and the arduino reference in this build for the SEN-VIB01 which states that 
+it shouldn't be a problem since the sensor itself has buildin filters for safety cases.
 
 **Temperature limitation:** BMP280/BME280 are specified only up to approximately 85 °C. The `>80 °C` warning refers to the **sensor's own temperature**, not necessarily to engine cylinder-head temperature.
 
