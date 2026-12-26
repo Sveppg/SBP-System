@@ -1,9 +1,5 @@
 # SBP-System – C++ Port für ESP32-S3 (ESP-IDF)
 
-**Status: vollständiger Firmware- und Host-Port als Ausgangsbasis, NICHT auf
-realer ESP32-S3-Hardware kompiliert oder gemessen.** Die Python-Protokolltests
-und die portable C++-Hash-/Little-Endian-Testdatei wurden ausgeführt.
-
 ## Inhalt
 
 - `main/sensors/Microphone.*`: SPH0645, I²S Standard, Stereo 32-bit Slots,
@@ -20,15 +16,12 @@ und die portable C++-Hash-/Little-Endian-Testdatei wurden ausgeführt.
   Audio- und ADC-Erfassung auf Core 1, USB auf Core 0, OLED/Temperatur im Haupttask.
 - `tools/record_usb.py`: WAV (32-bit PCM), CSV (ADC-Rohwerte) und JSON-Metadaten.
 - `tools/test_protocol.py`: Paketfragmentierung/Resynchronisation/Prüfsumme.
-- `tools/analyze_vibration.m`: FFT/STFT der ADC-CSV ohne MATLAB Toolbox.
+- `tools/analyze_vibration.m`: FFT/STFT der ADC-CSV.
 
 ## Voraussetzung
 
 ESP-IDF **5.4 oder 5.5**, ESP32-S3 mit freiem internen USB Serial/JTAG.
 Die C++-Firmware verwendet keine Arduino-Framework-Abhängigkeiten.
-
-Falls du eine neuere ESP-IDF-Version installiert hast, können insbesondere
-Treiberoptionen geringfügig abweichen; überprüfe in dem Fall die Buildmeldungen.
 
 ## Anschluss (bisherige SBP-Pinbelegung)
 
@@ -51,7 +44,7 @@ Schutz-/Bias-Schaltung direkt an GPIO4 anschließen.** Für eine FFT-taugliche
 Messung ist ein analoger Anti-Aliasing-Tiefpass nötig (bei 8 kHz Nyquist 4 kHz).
 
 BME/BMP280 überwacht nur die **Sensorumgebung**, ist bis **85 °C** spezifiziert
-und ist kein zuverlässiger Zylinderkopftemperaturfühler.
+und ist kein zuverlässiger Zylinderkopftemperaturfühler sondern dient er als Schutzschaltung der Messeinrichtung.
 
 ## Build
 
