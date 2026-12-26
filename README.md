@@ -1,86 +1,85 @@
 # SBP-System
 
-**Sound-Based Predictive Maintenance System**  
-**Embedded acoustic and vibration condition monitoring using C++ and ESP-IDF**
+**Schallbasiertes System zur vorausschauenden Instandhaltung (Sound-Based Predictive Maintenance System)**  
+**Eingebettete akustische und schwingungsbasierte Zustandsüberwachung mit C++ und ESP-IDF**
 
-## Project Status
+## Projektstatus
 
-The firmware has been migrated from bare-metal Rust to **C++ with Espressif ESP-IDF**. The previous Rust implementation is retained in the Git history as a reference.
+Die Firmware wurde von Bare-Metal-Rust auf **C++ mit Espressif ESP-IDF** migriert. Die vorherige Rust-Implementierung bleibt als Referenz in der Git-Historie erhalten.
 
-**Implemented and reported operational on the ESP32-S3:**
+**Implementiert und Berichten zufolge auf dem ESP32-S3 funktionsfähig:**
 
-- Simultaneous 20-second acquisition of audio via I²S/DMA and vibration via the ESP32-S3 continuous ADC driver.
-- Audio acquisition configured for **32 kHz**, mono, 32-bit PCM; vibration acquisition configured for **8 kHz**.
-- Binary data transfer via native USB Serial/JTAG and host-side storage as WAV, CSV, and JSON.
-- BME280/BMP280 temperature monitoring and status display on an SSD1306 OLED; warning above **80 °C**.
+- Gleichzeitige 20-sekündige Erfassung von Audiodaten über I²S/DMA und Schwingungsdaten über den kontinuierlichen ADC-Treiber des ESP32-S3.
+- Audioerfassung mit **32 kHz**, Mono, 32-Bit-PCM; Schwingungserfassung mit **8 kHz**.
+- Binäre Datenübertragung über die native USB-Serial/JTAG-Schnittstelle und Speicherung auf dem Host als WAV-, CSV- und JSON-Dateien.
+- Temperaturüberwachung mittels BME280/BMP280 und Statusanzeige auf einem SSD1306-OLED; Warnung bei über **80 °C**.
 
-**Open validation tasks:**
+**Offene Validierungsaufgaben:**
 
-- Verify sample counts, packet continuity, queue overruns, and I²S/ADC error counters across repeated recordings.
-- Verify the effective ADC sampling frequency using a known test signal.
-- Quantify the relative timing offset and synchronization accuracy between the two independent acquisition paths.
-- Validate the analog piezo conditioning circuit, sensor mounting, and anti-aliasing response.
-- Develop and evaluate signal features and a fault/anomaly detection model.
+- Überprüfung der Abtastwertanzahl, Paketkontinuität, Warteschlangenüberläufe und I²S-/ADC-Fehlerzähler über mehrere Aufzeichnungen hinweg.
+- Überprüfung der effektiven ADC-Abtastfrequenz mithilfe eines bekannten Testsignals.
+- Quantifizierung des relativen Zeitversatzes und der Synchronisationsgenauigkeit zwischen den beiden unabhängigen Erfassungspfaden.
+- Validierung der analogen Signalaufbereitung des Piezoelements, der Sensormontage und des Anti-Aliasing-Verhaltens.
+- Entwicklung und Bewertung von Signalmerkmalen sowie eines Modells zur Fehler- und Anomalieerkennung.
 
-A successful 20-second capture does **not** by itself demonstrate sample-accurate synchronization or diagnostic accuracy.
+Eine erfolgreiche 20-sekündige Aufzeichnung ist **für sich genommen kein Nachweis** für eine abtastwertgenaue Synchronisation oder diagnostische Genauigkeit.
 
-## Project Overview
+## Projektübersicht
 
-SBP-System is an embedded condition-monitoring research project developed as part of a Bachelor's thesis in Technical Computer Science, specializing in Embedded Systems.
+Das SBP-System ist ein Forschungsprojekt zur eingebetteten Zustandsüberwachung, das im Rahmen einer Bachelorarbeit im Studiengang Technische Informatik mit Schwerpunkt Embedded Systems entwickelt wird.
 
-The central research question is whether acoustic measurements, mechanical vibration measurements, or their combination can reveal changes in valve-clearance condition.
+Die zentrale Forschungsfrage lautet, ob akustische Messungen, mechanische Schwingungsmessungen oder deren Kombination Veränderungen des Ventilspiels erkennen lassen.
 
-The intended test platform is a **Ducati Monster S2R 800**, using an 803 cc, 90° V-twin, four-stroke engine with desmodromic valve actuation. The longer-term vision is a portable diagnostic aid for workshop use; the current implementation is a research proof of concept, not a certified diagnostic instrument.
+Als vorgesehene Testplattform dient eine **Ducati Monster S2R 800** mit einem 803-cm³-Viertaktmotor in 90°-V2-Bauweise und desmodromischer Ventilsteuerung. Die langfristige Vision ist eine tragbare Diagnosehilfe für den Werkstatteinsatz. Die aktuelle Implementierung ist ein Forschungsprototyp zum Machbarkeitsnachweis und kein zertifiziertes Diagnoseinstrument.
 
 ## Hardware
 
-![SBP hardware setup](https://github.com/user-attachments/assets/7f5a8c9c-d72a-4f78-acf3-432ffadb845d)
+![Hardwareaufbau des SBP-Systems](https://github.com/user-attachments/assets/7f5a8c9c-d72a-4f78-acf3-432ffadb845d)
 
-| Component | Purpose | Connection |
+| Komponente | Zweck | Anschluss |
 | --- | --- | --- |
-| ESP32-S3-N16R8 | Microcontroller, 16 MB flash / 8 MB PSRAM | Development board |
-| SPH0645 | Digital mono I²S MEMS microphone (module identification to be verified) | BCLK GPIO5, WS GPIO6, DOUT GPIO7, SEL GND |
-| SEN-VIB01 | Passive piezoelectric vibration sensor | Conditioned analog output to GPIO4 / ADC1_CH3 |
-| BMP280 or BME280 | Temperature at the sensor location | I²C SDA GPIO8, SCL GPIO9 |
-| VMA438 / SSD1306 | 128 × 64 OLED status display | I²C SDA GPIO8, SCL GPIO9; address `0x3C` |
-| USB Serial/JTAG | Binary measurement transport | Native ESP32-S3 USB port (D− GPIO19 / D+ GPIO20) |
+| ESP32-S3-N16R8 | Mikrocontroller, 16 MB Flash / 8 MB PSRAM | Entwicklungsboard |
+| SPH0645 | Digitales Mono-I²S-MEMS-Mikrofon (Modulidentifikation noch zu überprüfen) | BCLK GPIO5, WS GPIO6, DOUT GPIO7, SEL GND |
+| SEN-VIB01 | Passiver piezoelektrischer Schwingungssensor | Aufbereitetes Analogsignal an GPIO4 / ADC1_CH3 |
+| BMP280 oder BME280 | Temperatur am Sensorstandort | I²C SDA GPIO8, SCL GPIO9 |
+| VMA438 / SSD1306 | 128 × 64 OLED-Statusanzeige | I²C SDA GPIO8, SCL GPIO9; Adresse `0x3C` |
+| USB Serial/JTAG | Binäre Messdatenübertragung | Nativer USB-Anschluss des ESP32-S3 (D− GPIO19 / D+ GPIO20) |
 
-The OLED and temperature sensor share the same I²C bus. The temperature sensor is detected at `0x76` or `0x77` according to the connected module.
+Das OLED und der Temperatursensor nutzen denselben I²C-Bus. Je nach angeschlossenem Modul wird der Temperatursensor unter der Adresse `0x76` oder `0x77` erkannt.
 
-**Electrical safety:** You usually shouldn't connect a piezo voltage element to a gpio pin on microcontrollers. I used the adafruit reference and the arduino reference in this build for the SEN-VIB01 which states that 
-it shouldn't be a problem since the sensor itself has buildin filters for safety cases.
+**Elektrische Sicherheit:** Ein piezoelektrisches Element sollte in der Regel nicht direkt an einen GPIO-Pin eines Mikrocontrollers angeschlossen werden. Für den Einsatz des SEN-VIB01 in diesem Aufbau habe ich mich an den Referenzen von Adafruit und Arduino orientiert. Laut der zugrunde gelegten Beschreibung sollte dies unproblematisch sein, da der Sensor selbst über integrierte Schutzfilter verfügt.
 
-**Temperature limitation:** BMP280/BME280 are specified only up to approximately 85 °C. The `>80 °C` warning refers to the **sensor's own temperature**, not necessarily to engine cylinder-head temperature.
+**Temperaturgrenze:** BMP280 und BME280 sind nur für Temperaturen bis ungefähr 85 °C spezifiziert. Die Warnung bei `>80 °C` bezieht sich auf die **Temperatur des Sensors selbst**, nicht zwangsläufig auf die Temperatur des Motorzylinderkopfs.
 
-### USB port distinction
+### Unterscheidung der USB-Anschlüsse
 
-The binary acquisition program uses the **native USB Serial/JTAG interface**, not the CH343 USB-to-UART bridge. On boards with two USB connectors, use the native USB connector for the host recording script. The UART/COM connector can be used for flashing and separate ESP-IDF debug logs, depending on board wiring. Do not route textual debug logs into the binary measurement stream.
+Das Programm zur binären Datenerfassung verwendet die **native USB-Serial/JTAG-Schnittstelle**, nicht die USB-zu-UART-Brücke CH343. Bei Entwicklungsboards mit zwei USB-Anschlüssen ist für das Host-Aufzeichnungsskript der native USB-Anschluss zu verwenden. Der UART-/COM-Anschluss kann je nach Board-Verdrahtung zum Flashen und für separate ESP-IDF-Debugausgaben verwendet werden. Textbasierte Debugausgaben dürfen nicht in den binären Messdatenstrom gelangen.
 
-## Software Requirements
+## Softwareanforderungen
 
-### Firmware / development host
+### Firmware / Entwicklungsrechner
 
-- **C++** application using **ESP-IDF 5.5** as the intended framework version (check the version actually installed with `idf.py --version`).
-- ESP32-S3 target and the ESP-IDF-provided Xtensa toolchain.
-- **CMake and Ninja**, invoked through ESP-IDF's `idf.py` frontend.
-- Python and the ESP-IDF tool environment installed by the ESP-IDF setup process.
-- Git for version control.
-- ESP-IDF drivers/components: I²S, continuous ADC, I²C master, USB Serial/JTAG, ESP timer, and FreeRTOS.
+- **C++**-Anwendung mit **ESP-IDF 5.5** als vorgesehener Framework-Version (tatsächlich installierte Version mit `idf.py --version` überprüfen).
+- ESP32-S3 als Zielplattform und die von ESP-IDF bereitgestellte Xtensa-Toolchain.
+- **CMake und Ninja**, aufgerufen über das ESP-IDF-Frontend `idf.py`.
+- Python und die im Rahmen der ESP-IDF-Einrichtung installierte Tool-Umgebung.
+- Git zur Versionsverwaltung.
+- ESP-IDF-Treiber und -Komponenten: I²S, kontinuierlicher ADC, I²C-Master, USB Serial/JTAG, ESP-Timer und FreeRTOS.
 
-The embedded firmware uses **ESP-IDF rather than Arduino**. No Rust toolchain, `esp-hal`, or Cargo is required to build the current C++ firmware.
+Die eingebettete Firmware verwendet **ESP-IDF anstelle von Arduino**. Zum Kompilieren der aktuellen C++-Firmware sind weder eine Rust-Toolchain noch `esp-hal` oder Cargo erforderlich.
 
-### Data acquisition on the PC
+### Datenerfassung am PC
 
-- Python 3 (with `pyserial` for USB communication).
-- Python standard-library modules for WAV, CSV, and JSON output.
+- Python 3 (mit `pyserial` für die USB-Kommunikation).
+- Module der Python-Standardbibliothek zur Ausgabe von WAV-, CSV- und JSON-Dateien.
 
-### Offline signal analysis
+### Offline-Signalanalyse
 
-- MATLAB with basic built-in functions (`fft`, plotting, file I/O); the supplied `tools/analyze_vibration.m` does **not** require the Signal Processing Toolbox.
-- Python with NumPy/SciPy/Matplotlib may be used for additional research and model development, but is not needed to run `record_usb.py`.
-- ESP-DSP and embedded ML inference are possible future dependencies, **not currently integrated into this firmware**.
+- MATLAB mit grundlegenden integrierten Funktionen (`fft`, Diagrammerstellung, Dateiein- und -ausgabe); das mitgelieferte Skript `tools/analyze_vibration.m` benötigt **keine** Signal Processing Toolbox.
+- Python mit NumPy/SciPy/Matplotlib kann für weiterführende Untersuchungen und die Modellentwicklung verwendet werden, ist jedoch für die Ausführung von `record_usb.py` nicht erforderlich.
+- ESP-DSP und eingebettete ML-Inferenz sind mögliche zukünftige Abhängigkeiten, **aber derzeit nicht in die Firmware integriert**.
 
-## Repository Structure
+## Repository-Struktur
 
 ```text
 SBP-System/
@@ -106,18 +105,18 @@ SBP-System/
 └── docs/
 ```
 
-This layout assumes the ESP-IDF CMake project is located at the repository root. Adjust the commands if it is stored in a `firmware/` subdirectory.
+Diese Struktur setzt voraus, dass sich das ESP-IDF-CMake-Projekt im Stammverzeichnis des Repositorys befindet. Falls es in einem Unterverzeichnis `firmware/` liegt, müssen die Befehle entsprechend angepasst werden.
 
-## Setup and Build
+## Einrichtung und Build
 
-Activate an existing ESP-IDF environment in your terminal (Bash/Zsh example):
+Eine vorhandene ESP-IDF-Umgebung im Terminal aktivieren (Beispiel für Bash/Zsh):
 
 ```bash
 source ~/esp/esp-idf/export.sh
 idf.py --version
 ```
 
-Configure and compile the application:
+Die Anwendung konfigurieren und kompilieren:
 
 ```bash
 cd /path/to/SBP-System
@@ -125,19 +124,19 @@ idf.py set-target esp32s3  # required when configuring the target for the first 
 idf.py build
 ```
 
-Flash using the appropriate board port (example only):
+Die Firmware über den entsprechenden Board-Anschluss flashen (nur als Beispiel):
 
 ```bash
 idf.py -p /dev/ttyUSB0 flash
 ```
 
-Use the port actually provided by your board. `idf.py` orchestrates the underlying CMake/Ninja build; `.py` does not mean the firmware is written in Python.
+Hierbei ist der tatsächlich vom Board bereitgestellte Port zu verwenden. `idf.py` steuert den zugrunde liegenden CMake-/Ninja-Build-Prozess. Die Dateiendung `.py` bedeutet nicht, dass die Firmware in Python geschrieben ist.
 
-**I²S porting note:** `i2s_channel_read()` expects its timeout argument in **milliseconds**. For a 200 ms timeout, pass `200`, **not** `pdMS_TO_TICKS(200)`. An earlier port used the wrong unit and terminated the audio acquisition prematurely.
+**Hinweis zur I²S-Portierung:** Die Funktion `i2s_channel_read()` erwartet ihren Timeout-Parameter in **Millisekunden**. Für einen Timeout von 200 ms ist `200` zu übergeben, **nicht** `pdMS_TO_TICKS(200)`. Bei einer früheren Portierung wurde die falsche Einheit verwendet, wodurch die Audioaufzeichnung vorzeitig beendet wurde.
 
-## Recording Measurements
+## Aufzeichnung von Messdaten
 
-Optionally create an isolated Python environment:
+Optional eine isolierte Python-Umgebung erstellen:
 
 ```bash
 python3 -m venv .venv
@@ -145,13 +144,13 @@ source .venv/bin/activate
 python -m pip install pyserial
 ```
 
-Run the bundled protocol tests:
+Die mitgelieferten Protokolltests ausführen:
 
 ```bash
 python tools/test_protocol.py
 ```
 
-Connect the native ESP32-S3 USB Serial/JTAG port, then start a 20-second recording:
+Den nativen USB-Serial/JTAG-Anschluss des ESP32-S3 verbinden und eine 20-sekündige Aufzeichnung starten:
 
 ```bash
 python tools/record_usb.py \
@@ -162,7 +161,7 @@ python tools/record_usb.py \
     --cylinder horizontal
 ```
 
-The Python program sends the start command `S`. The firmware records audio and vibration and the host produces:
+Das Python-Programm sendet den Startbefehl `S`. Die Firmware zeichnet Audio- und Schwingungsdaten auf und der Host erstellt folgende Dateien:
 
 ```text
 data/run01.wav
@@ -170,84 +169,84 @@ data/run01_vibration.csv
 data/run01.json
 ```
 
-The WAV contains 32-bit mono PCM. The vibration CSV contains `sample_index,time_s_nominal,adc_raw`. The JSON records acquisition metadata, packet counts, and firmware-reported errors. The RPM, cylinder, and state fields supplied to the host are **experiment metadata**, not automatically measured values.
+Die WAV-Datei enthält 32-Bit-Mono-PCM-Daten. Die CSV-Datei mit den Schwingungsdaten enthält die Spalten `sample_index,time_s_nominal,adc_raw`. Die JSON-Datei dokumentiert Erfassungsmetadaten, Paketanzahlen und von der Firmware gemeldete Fehler. Die dem Host übergebenen Werte für Drehzahl, Zylinder und Zustand sind **Versuchsmetadaten** und keine automatisch gemessenen Werte.
 
-**Use the host script shipped with the C++ version.** The previous Rust host application expects `SBV1` burst packets; the current C++ firmware transmits `SBV2` continuous-ADC packets.
+**Das mit der C++-Version ausgelieferte Host-Skript verwenden.** Die frühere Rust-Host-Anwendung erwartet `SBV1`-Burst-Pakete; die aktuelle C++-Firmware überträgt `SBV2`-Pakete des kontinuierlichen ADC.
 
-## Data Acquisition and Transport
+## Datenerfassung und -übertragung
 
-| Stream | Configured rate | Block format | Expected data in 20 s |
+| Datenstrom | Konfigurierte Abtastrate | Blockformat | Erwartete Daten in 20 s |
 | --- | ---: | --- | ---: |
-| Audio | 32,000 samples/s | 512 samples, signed 32-bit | 1,250 blocks / 640,000 samples |
-| Vibration | 8,000 samples/s | Up to 256 samples, unsigned 16-bit ADC raw values | 160,000 samples |
-| Temperature | Approximately once per second during recording | OLED status display | Not yet persisted in the measurement files |
+| Audio | 32.000 Samples/s | 512 Abtastwerte, vorzeichenbehaftet, 32 Bit | 1.250 Blöcke / 640.000 Abtastwerte |
+| Schwingung | 8.000 Samples/s | Bis zu 256 Abtastwerte, vorzeichenlose 16-Bit-ADC-Rohwerte | 160.000 Abtastwerte |
+| Temperatur | Ungefähr einmal pro Sekunde während der Aufzeichnung | OLED-Statusanzeige | Noch nicht in den Messdateien gespeichert |
 
-The acquisition and writer paths use separate FreeRTOS tasks and queues. Audio is captured through I²S DMA, vibration through the ESP-IDF continuous ADC driver and its DMA-backed pool.
+Die Erfassungs- und Schreibpfade verwenden separate FreeRTOS-Tasks und Warteschlangen. Die Audiodaten werden über I²S-DMA erfasst, die Schwingungsdaten über den kontinuierlichen ADC-Treiber von ESP-IDF und dessen DMA-gestützten Datenpuffer.
 
-### Binary USB protocol
+### Binäres USB-Protokoll
 
-All multi-byte fields are little-endian. Payload integrity is checked with the non-cryptographic **FNV-1a 32-bit** hash.
+Alle mehrbyteigen Felder sind im Little-Endian-Format codiert. Die Integrität der Nutzdaten wird mit dem nicht kryptografischen **32-Bit-Hash FNV-1a** überprüft.
 
-- `SBP1`: audio block, sequence number, configured audio rate, sample count, flags, checksum, and signed 32-bit samples.
-- `SBV2`: vibration block, sequence number, configured ADC rate, first sample index, sample count, flags, checksum, and unsigned 16-bit ADC samples.
-- `SBE2`: session-end information including acquisition error counters, dropped queue blocks, and approximate acquisition start timestamps.
+- `SBP1`: Audioblock mit Sequenznummer, konfigurierter Audio-Abtastrate, Abtastwertanzahl, Flags, Prüfsumme und vorzeichenbehafteten 32-Bit-Abtastwerten.
+- `SBV2`: Schwingungsblock mit Sequenznummer, konfigurierter ADC-Abtastrate, Index des ersten Abtastwerts, Abtastwertanzahl, Flags, Prüfsumme und vorzeichenlosen 16-Bit-ADC-Abtastwerten.
+- `SBE2`: Informationen zum Sitzungsende, einschließlich Erfassungsfehlerzählern, verworfenen Warteschlangenblöcken und ungefähren Zeitstempeln des Erfassungsbeginns.
 
-Native USB Serial/JTAG is the measurement transport; UART/COM is reserved for flashing and/or separate debugging where available.
+Die native USB-Serial/JTAG-Schnittstelle dient zur Übertragung der Messdaten. UART/COM bleibt, sofern verfügbar, dem Flashen und/oder separaten Debugausgaben vorbehalten.
 
-### Timing and synchronization limitations
+### Einschränkungen hinsichtlich Zeitverhalten und Synchronisation
 
-Audio and ADC acquisition operate on **independent clocks**. Start timestamps and nominal sample indices are useful for initial alignment but do not prove sample-level synchronization. The vibration CSV time axis is calculated as `sample_index / 8000`; the actual ADC frequency and relative sensor delay require experimental verification.
+Die Audio- und ADC-Erfassung arbeiten mit **unabhängigen Takten**. Startzeitstempel und nominelle Abtastwertindizes eignen sich für eine erste zeitliche Ausrichtung der Datenströme, weisen jedoch keine abtastwertgenaue Synchronisation nach. Die Zeitachse der Schwingungs-CSV wird als `sample_index / 8000` berechnet. Die tatsächliche ADC-Abtastfrequenz sowie die relative Sensorverzögerung müssen experimentell überprüft werden.
 
-ADC raw readings are not calibrated acceleration measurements. A passive piezo and an accelerometer measure different quantities and should not be treated as interchangeable.
+ADC-Rohwerte sind keine kalibrierten Beschleunigungsmesswerte. Ein passives Piezoelement und ein Beschleunigungssensor messen unterschiedliche Größen und dürfen nicht als austauschbar betrachtet werden.
 
-## Research Objectives
+## Forschungsziele
 
-1. Acquire reproducible acoustic and mechanical vibration signals on a constrained ESP32-S3 platform.
-2. Verify sample continuity, transport integrity, effective sampling rates, and timing accuracy.
-3. Evaluate RMS, FFT/STFT, band energy, crest factor, kurtosis, and transient-event features.
-4. Compare measurements from documented healthy and abnormal valve-clearance conditions under comparable operating conditions.
-5. Test whether audio, vibration, or their combined features best separate the investigated conditions.
-6. Evaluate inference latency, CPU load, RAM/Flash use, and robustness of the eventual embedded model.
+1. Reproduzierbare akustische und mechanische Schwingungssignale auf einer ressourcenbeschränkten ESP32-S3-Plattform erfassen.
+2. Die Kontinuität der Abtastwerte, die Übertragungsintegrität, die effektiven Abtastraten und die zeitliche Genauigkeit überprüfen.
+3. Effektivwert (RMS), FFT/STFT, Frequenzbandenergie, Scheitelfaktor (Crest Factor), Kurtosis und Merkmale transienter Ereignisse untersuchen.
+4. Messungen bei dokumentiertem ordnungsgemäßem und abweichendem Ventilspiel unter vergleichbaren Betriebsbedingungen gegenüberstellen.
+5. Untersuchen, ob Audiomerkmale, Schwingungsmerkmale oder deren Kombination die untersuchten Zustände am besten voneinander unterscheiden.
+6. Inferenzlatenz, CPU-Auslastung, RAM-/Flash-Speicherbedarf und Robustheit des zukünftigen eingebetteten Modells bewerten.
 
-The immediate goal is **condition monitoring and fault/anomaly detection**, not a proven remaining-useful-life prediction.
+Das unmittelbare Ziel ist die **Zustandsüberwachung und Fehler-/Anomalieerkennung**, nicht eine nachgewiesene Vorhersage der verbleibenden Nutzungsdauer (Remaining Useful Life, RUL).
 
-## Experimental Validation
+## Experimentelle Validierung
 
-Record repeated independent sessions with documented engine speed, sensor position, mounting force, ambient/sensor temperature, and verified mechanical reference condition. Separate independent recording sessions between training and test sets to avoid data leakage.
+Mehrere unabhängige Messsitzungen mit dokumentierter Motordrehzahl, Sensorposition, Befestigungskraft, Umgebungs- und Sensortemperatur sowie überprüftem mechanischem Referenzzustand aufzeichnen. Unabhängige Messsitzungen müssen getrennt den Trainings- und Testdatensätzen zugeordnet werden, um eine unzulässige Informationsübertragung zwischen Datensätzen (Data Leakage) zu vermeiden.
 
-Before accepting a 20-second capture for quantitative spectral analysis, check:
+Bevor eine 20-sekündige Aufzeichnung für eine quantitative Spektralanalyse verwendet wird, sind folgende Bedingungen zu überprüfen:
 
-- `audio_blocks == 1250` and `audio_missing_blocks == 0`.
-- `vibration_samples == 160000` and `vibration_missing_samples == 0`.
-- `firmware_end_received == true` and `bad_checksums == 0`.
-- `firmware_stats.i2s_errors == 0` and `firmware_stats.adc_errors == 0`.
-- No reported audio/vibration queue drops.
-- Known-frequency test signals confirm the effective sampling rate and usable analog bandwidth.
+- `audio_blocks == 1250` und `audio_missing_blocks == 0`.
+- `vibration_samples == 160000` und `vibration_missing_samples == 0`.
+- `firmware_end_received == true` und `bad_checksums == 0`.
+- `firmware_stats.i2s_errors == 0` und `firmware_stats.adc_errors == 0`.
+- Keine gemeldeten Verluste von Audio- oder Schwingungsblöcken in den Warteschlangen.
+- Testsignale mit bekannten Frequenzen bestätigen die effektive Abtastrate und die nutzbare analoge Bandbreite.
 
-These checks are necessary but do not prove perfect timing or the absence of all hardware faults.
+Diese Prüfungen sind erforderlich, weisen jedoch weder eine perfekte zeitliche Genauigkeit noch die Abwesenheit sämtlicher Hardwarefehler nach.
 
-**Reference datasets:** [MAFAULDA – Machinery Fault Database](https://www02.smt.ufrj.br/~offshore/mfs/page_01.html) is useful for developing general audio/vibration processing methods. Its fault classes are not a substitute for labeled Ducati valve-clearance measurements.
+**Referenzdatensätze:** Die [MAFAULDA – Machinery Fault Database](https://www02.smt.ufrj.br/~offshore/mfs/page_01.html) eignet sich zur Entwicklung allgemeiner Methoden zur Audio- und Schwingungssignalverarbeitung. Ihre Fehlerklassen stellen jedoch keinen Ersatz für gelabelte Messungen des Ducati-Ventilspiels dar.
 
-## Current Limitations and Roadmap
+## Aktuelle Einschränkungen und Roadmap
 
-- [x] Port embedded firmware from Rust to C++ with ESP-IDF.
-- [x] Implement I²S audio and continuous ADC vibration acquisition.
-- [x] Demonstrate parallel 20-second acquisition on the ESP32-S3.
-- [x] Add OLED temperature warning and Python recording/export.
-- [ ] Validate actual sampling rates, ADC signal conditioning, and repeatability.
-- [ ] Characterize and improve audio-vibration synchronization.
-- [ ] Compare healthy and abnormal Ducati recordings at matched operating points.
-- [ ] Implement and benchmark embedded FFT/feature extraction in C++.
-- [ ] Train and evaluate an anomaly-detection model with independent test sessions.
-- [ ] Integrate and benchmark on-device inference and diagnostic display.
+- [x] Eingebettete Firmware von Rust auf C++ mit ESP-IDF portieren.
+- [x] I²S-Audioerfassung und kontinuierliche ADC-Schwingungserfassung implementieren.
+- [x] Parallele 20-sekündige Datenerfassung auf dem ESP32-S3 demonstrieren.
+- [x] OLED-Temperaturwarnung und Python-Aufzeichnung/-Export hinzufügen.
+- [ ] Tatsächliche Abtastraten, ADC-Signalaufbereitung und Wiederholbarkeit validieren.
+- [ ] Synchronisation zwischen Audio- und Schwingungssignalen charakterisieren und verbessern.
+- [ ] Ducati-Messungen bei ordnungsgemäßem und abweichendem Ventilspiel an vergleichbaren Betriebspunkten gegenüberstellen.
+- [ ] Eingebettete FFT und Merkmalsextraktion in C++ implementieren und mittels Benchmarks bewerten.
+- [ ] Ein Anomalieerkennungsmodell mit unabhängigen Testsitzungen trainieren und evaluieren.
+- [ ] Inferenz direkt auf dem Gerät sowie Diagnoseanzeige integrieren und deren Leistungsfähigkeit mittels Benchmarks bewerten.
 
-## Project Scope
+## Projektumfang
 
-The system is a research proof of concept. It is not a certified automotive diagnostic device and does not replace prescribed mechanical valve-clearance inspections. Reliable commercial use would require considerably broader validation across engines, operating conditions, sensor placements, and fault types.
+Das System ist ein Forschungsprototyp zum Machbarkeitsnachweis. Es ist kein zertifiziertes Kfz-Diagnosegerät und ersetzt nicht die vorgeschriebenen mechanischen Ventilspielkontrollen. Für einen zuverlässigen kommerziellen Einsatz wäre eine wesentlich umfangreichere Validierung über verschiedene Motoren, Betriebsbedingungen, Sensorpositionen und Fehlerarten hinweg erforderlich.
 
-## References
+## Referenzen
 
-- [ESP-IDF 5.5: Build and `idf.py`](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/tools/idf-py.html)
-- [ESP-IDF: Continuous ADC](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/adc/adc_continuous.html)
-- [ESP-IDF: ESP32-S3 setup](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/get-started/linux-macos-start-project.html)
-- [MAFAULDA dataset](https://www02.smt.ufrj.br/~offshore/mfs/page_01.html)
+- [ESP-IDF 5.5: Build und `idf.py`](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/tools/idf-py.html)
+- [ESP-IDF: Kontinuierlicher ADC](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/adc/adc_continuous.html)
+- [ESP-IDF: Einrichtung des ESP32-S3](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/get-started/linux-macos-start-project.html)
+- [MAFAULDA-Datensatz](https://www02.smt.ufrj.br/~offshore/mfs/page_01.html)
