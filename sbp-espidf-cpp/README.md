@@ -21,7 +21,6 @@
 ## Voraussetzung
 
 ESP-IDF **5.4 oder 5.5**, ESP32-S3 mit freiem internen USB Serial/JTAG.
-Die C++-Firmware verwendet keine Arduino-Framework-Abhängigkeiten.
 
 ## Anschluss (bisherige SBP-Pinbelegung)
 
@@ -38,16 +37,12 @@ Die C++-Firmware verwendet keine Arduino-Framework-Abhängigkeiten.
 | SEN-VIB01 (nach Analogaufbereitung!) | GPIO4 ADC1_CH3 |
 | Native USB Serial/JTAG | GPIO19 D−, GPIO20 D+ (Board-Port) |
 
-Alle I²C-Module zunächst mit **3,3 V** versorgen. Ein roher Piezo kann
-negative und hohe Spannungsspitzen erzeugen. **Nie ohne geprüfte
-Schutz-/Bias-Schaltung direkt an GPIO4 anschließen.** Für eine FFT-taugliche
-Messung ist ein analoger Anti-Aliasing-Tiefpass nötig (bei 8 kHz Nyquist 4 kHz).
+Alle I²C-Module zunächst mit **3,3 V** versorgen.
 
 BME/BMP280 überwacht nur die **Sensorumgebung**, ist bis **85 °C** spezifiziert
 und ist kein zuverlässiger Zylinderkopftemperaturfühler sondern dient er als Schutzschaltung der Messeinrichtung.
 
 ## Build
-
 In einer eingerichteten ESP-IDF-Shell:
 
 ```bash
@@ -79,11 +74,6 @@ data/run01.wav
 data/run01_vibration.csv
 data/run01.json
 ```
-
-**Wichtig: verwende `tools/record_usb.py` AUS DIESEM C++-Projekt.**
-Der bisherige Rust-Hostparser akzeptiert nur `SBV1`, das neue Format heißt
-`SBV2` und darf nicht als ungleichmäßiger Burst interpretiert werden.
-
 ## Datenprotokoll
 
 Alle Felder little-endian. FNV-1a32 über jeweilige Nutzdaten:
@@ -127,9 +117,6 @@ Einzelzeitstempeln. ADC1-Rohwerte sind keine kalibrierten Beschleunigungen.
   die gesamte betroffene Vibrationsmessung ist für lückenlose FFT
   **nicht freizugeben**.
 - Temperatur wird auf dem OLED angezeigt, nicht im Binärstream geloggt.
-- FFT/ML-Klassifikation auf dem ESP32-S3 sind noch nicht Bestandteil
-  des alten Rust-Projekts und daher auch nicht in diesem Port enthalten.
-- Das SSD1306-Modul muss tatsächlich 128x64 mit Adresse 0x3C sein.
 
 ## Quellen
 
